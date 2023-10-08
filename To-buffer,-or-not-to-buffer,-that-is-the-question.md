@@ -11,7 +11,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/faiface/beep/mp3"
+	"github.com/gopxl/beep/mp3"
 )
 
 func main() {
@@ -33,7 +33,7 @@ func main() {
 
 Notice that we omitted the `defer streamer.Close()` line. That's because we actually will be closing the streamer before finishing the program.
 
-Now, to load audio into memory, we obviously need to store it somewhere. Beep has us covered with [`beep.Buffer`](https://godoc.org/github.com/faiface/beep#Buffer). Don't confuse it with the speaker's buffer, whose size we set with `speaker.Init`. This buffer is very much like [`bytes.Buffer`](https://golang.org/pkg/bytes/#Buffer), except is a for storing samples, not bytes, and is simpler.
+Now, to load audio into memory, we obviously need to store it somewhere. Beep has us covered with [`beep.Buffer`](https://godoc.org/github.com/gopxl/beep#Buffer). Don't confuse it with the speaker's buffer, whose size we set with `speaker.Init`. This buffer is very much like [`bytes.Buffer`](https://golang.org/pkg/bytes/#Buffer), except is a for storing samples, not bytes, and is simpler.
 
 First, we need to create a buffer (we don't really need to initialize the speaker before making the buffer):
 
@@ -48,11 +48,11 @@ First, we need to create a buffer (we don't really need to initialize the speake
 	buffer := beep.NewBuffer(format)
 ```
 
-A buffer doesn't store samples as a slice of `[2]float64`s, because that would take up too much space. Instead, it encodes them as bytes. That's why it requires a format. Aside from sample rate (which is not used by buffer), [`beep.Format`](https://godoc.org/github.com/faiface/beep#Format) specifies the number of channels and the number of bytes per sample. Those are used to determine how to encode the samples.
+A buffer doesn't store samples as a slice of `[2]float64`s, because that would take up too much space. Instead, it encodes them as bytes. That's why it requires a format. Aside from sample rate (which is not used by buffer), [`beep.Format`](https://godoc.org/github.com/gopxl/beep#Format) specifies the number of channels and the number of bytes per sample. Those are used to determine how to encode the samples.
 
 We'll use the same format as the loaded audio file. That way we won't lose any quality.
 
-Now we need to put the contents of `streamer` inside `buffer`. How do we do that? We do that with [`buffer.Append`](https://godoc.org/github.com/faiface/beep#Buffer.Append).
+Now we need to put the contents of `streamer` inside `buffer`. How do we do that? We do that with [`buffer.Append`](https://godoc.org/github.com/gopxl/beep#Buffer.Append).
 
 ```go
 	buffer := beep.NewBuffer(format)
@@ -69,7 +69,7 @@ At this point, `streamer` is drained and no longer needed. We can close it (that
 	streamer.Close()
 ```
 
-Good. Now that we've loaded the audio into memory, how do we play it? It's easy. Buffer has a special method called [`Streamer`](https://godoc.org/github.com/faiface/beep#Buffer.Streamer). It takes two `int`s specifying the interval of the buffer's samples we'd like to stream and returns a [`beep.StreamSeeker`](https://godoc.org/github.com/faiface/beep#StreamSeeker) that streams that interval.
+Good. Now that we've loaded the audio into memory, how do we play it? It's easy. Buffer has a special method called [`Streamer`](https://godoc.org/github.com/gopxl/beep#Buffer.Streamer). It takes two `int`s specifying the interval of the buffer's samples we'd like to stream and returns a [`beep.StreamSeeker`](https://godoc.org/github.com/gopxl/beep#StreamSeeker) that streams that interval.
 
 > **Note:** Because it returns a `beep.StreamSeeker`, we can loop it and rewind it as we like.
 

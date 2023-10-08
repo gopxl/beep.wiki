@@ -9,11 +9,11 @@ type Streamer interface {
 }
 ```
 
-Read [the docs](https://godoc.org/github.com/faiface/beep#Streamer) for more details.
+Read [the docs](https://godoc.org/github.com/gopxl/beep#Streamer) for more details.
 
 > **Why does `Stream` return a `bool` and error handling is moved to a separate `Err` method?** The main reason is to prevent one faulty streamer from ruining your whole audio pipeline, yet make it possible to catch the error and handle it somehow.
 >
-> How would a single faulty streamer ruin your whole pipeline? For example, there's a streamer called [`beep.Mixer`](https://godoc.org/github.com/faiface/beep#Mixer), which mixes multiple streamers together and makes it possible to add streamers dynamically to it. The [`speaker`](https://godoc.org/github.com/faiface/beep/speaker) package uses `beep.Mixer` under the hood. The mixer works by gathering samples from all of the streamers added to it and adding those together. If the `Stream` method returned an error, what should the mixer's `Stream` method return if one of its streamers errored? There'd be two choices: either it returns the error but halts its own playback, or it doesn't return it, thereby making the error inaccessible. Neither choice is good and that's why the `Streamer` interface is designed as it is.
+> How would a single faulty streamer ruin your whole pipeline? For example, there's a streamer called [`beep.Mixer`](https://godoc.org/github.com/gopxl/beep#Mixer), which mixes multiple streamers together and makes it possible to add streamers dynamically to it. The [`speaker`](https://godoc.org/github.com/gopxl/beep/speaker) package uses `beep.Mixer` under the hood. The mixer works by gathering samples from all of the streamers added to it and adding those together. If the `Stream` method returned an error, what should the mixer's `Stream` method return if one of its streamers errored? There'd be two choices: either it returns the error but halts its own playback, or it doesn't return it, thereby making the error inaccessible. Neither choice is good and that's why the `Streamer` interface is designed as it is.
 
 To make our very own streamer, all that's needed is implementing that interface. Let's get to it!
 
@@ -58,7 +58,7 @@ func main() {
 }
 ```
 
-This will play noise indefinitely. Or, if we only want to play it for a certain period of time, we can use [`beep.Take`](https://godoc.org/github.com/faiface/beep#Take):
+This will play noise indefinitely. Or, if we only want to play it for a certain period of time, we can use [`beep.Take`](https://godoc.org/github.com/gopxl/beep#Take):
 
 ```go
 func main() {
@@ -75,7 +75,7 @@ func main() {
 
 This will play noise for 5 seconds.
 
-Since streamers that never fail are fairly common, Beep provides a helper type called [`beep.StreamerFunc`](https://godoc.org/github.com/faiface/beep#StreamerFunc), which is defined like this:
+Since streamers that never fail are fairly common, Beep provides a helper type called [`beep.StreamerFunc`](https://godoc.org/github.com/gopxl/beep#StreamerFunc), which is defined like this:
 
 ```go
 type StreamerFunc func(samples [][2]float64) (n int, ok bool)
@@ -101,7 +101,7 @@ We've changed the streamer from a struct to a function, so we need to replace al
 
 Well, that was simple. How about something more complex?
 
-Remember [`beep.Seq`](https://godoc.org/github.com/faiface/beep#Seq)? It takes a bunch of streamers and streams them one by one. Here, we'll do something similar, but dynamic. We'll make a queue.
+Remember [`beep.Seq`](https://godoc.org/github.com/gopxl/beep#Seq)? It takes a bunch of streamers and streams them one by one. Here, we'll do something similar, but dynamic. We'll make a queue.
 
 Initially, it'll be empty and it'll stream silence. But, we'll be able to use its `Add` method to add streamers to it. It'll add them to the queue and play them one by one. We will be able to call `Add` at any time and add more songs to the queue. They'll start playing when all the previous songs finish.
 

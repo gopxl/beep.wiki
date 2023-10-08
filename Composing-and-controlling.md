@@ -10,9 +10,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/faiface/beep"
-	"github.com/faiface/beep/mp3"
-	"github.com/faiface/beep/speaker"
+	"github.com/gopxl/beep"
+	"github.com/gopxl/beep/mp3"
+	"github.com/gopxl/beep/speaker"
 )
 
 func main() {
@@ -38,7 +38,7 @@ func main() {
 }
 ```
 
-Before we get into the hard-core composing and controlling, I'll teach you how you can observe a streamer, if it is a [`beep.StreamSeeker`](https://godoc.org/github.com/faiface/beep#StreamSeeker). Namely, how you can check it's current playing position.
+Before we get into the hard-core composing and controlling, I'll teach you how you can observe a streamer, if it is a [`beep.StreamSeeker`](https://godoc.org/github.com/gopxl/beep#StreamSeeker). Namely, how you can check it's current playing position.
 
 A `beep.StreamSeeker` (which our `streamer` is) has three interesting methods: `Len() int`, `Position() int`, and `Seek(p int) error`. Note that all of those methods accept and return `int`s, not `time.Duration`. That's because a streamer itself doesn't know its sample rate, so all it can do is work with the numbers of samples. We know the sample rate, though. We can use the `format.SampleRate.D` method to convert those `int`s to `time.Duration`. This way, we can easily track the current position of our streamer:
 
@@ -85,9 +85,9 @@ Now onto some composing and controlling!
 
 ## Loop
 
-Making new streamers from old ones, that's a common pattern in Beep. We've already seen it with [`beep.Resample`](https://godoc.org/github.com/faiface/beep#Resample) and [`beep.Seq`](https://godoc.org/github.com/faiface/beep#Seq). The new streamer functions by using the old streamer under the hood, somehow manipulating its samples.
+Making new streamers from old ones, that's a common pattern in Beep. We've already seen it with [`beep.Resample`](https://godoc.org/github.com/gopxl/beep#Resample) and [`beep.Seq`](https://godoc.org/github.com/gopxl/beep#Seq). The new streamer functions by using the old streamer under the hood, somehow manipulating its samples.
 
-Another such streamer is [`beep.Loop`](https://godoc.org/github.com/faiface/beep#Loop). It's a very simple one. Keep all the code as is, just add the `loop := ...` line and edit `speaker.Play` to play the `loop`:
+Another such streamer is [`beep.Loop`](https://godoc.org/github.com/gopxl/beep#Loop). It's a very simple one. Keep all the code as is, just add the `loop := ...` line and edit `speaker.Play` to play the `loop`:
 
 ```go
 	loop := beep.Loop(3, streamer)
@@ -98,7 +98,7 @@ Another such streamer is [`beep.Loop`](https://godoc.org/github.com/faiface/beep
 	})))
 ```
 
-The `beep.Loop` function takes two arguments: the loop count, and a [`beep.StreamSeeker`](https://godoc.org/github.com/faiface/beep#StreamSeeker). It can't take just a regular [`beep.Streamer`](https://godoc.org/github.com/faiface/beep#Streamer) because it needs to rewind it for looping. Thankfully, the `streamer` is a `beep.StreamSeeker`.
+The `beep.Loop` function takes two arguments: the loop count, and a [`beep.StreamSeeker`](https://godoc.org/github.com/gopxl/beep#StreamSeeker). It can't take just a regular [`beep.Streamer`](https://godoc.org/github.com/gopxl/beep#Streamer) because it needs to rewind it for looping. Thankfully, the `streamer` is a `beep.StreamSeeker`.
 
 Now, run the program and wait until the audio finishes:
 
@@ -116,7 +116,7 @@ $ go run loop.go
 
 When the song finishes, it starts over. It will play 3x in total. If we set the loop count to negative, e.g. `-1`, it will loop indefinitely.
 
-Maybe your song is too long and it takes too much to finish. No problemo! We can speed it up with [`beep.ResampleRatio`](https://godoc.org/github.com/faiface/beep#ResampleRatio) (the first argument, `4`, is once again the quality index):
+Maybe your song is too long and it takes too much to finish. No problemo! We can speed it up with [`beep.ResampleRatio`](https://godoc.org/github.com/gopxl/beep#ResampleRatio) (the first argument, `4`, is once again the quality index):
 
 ```go
 	loop := beep.Loop(3, streamer)
@@ -157,8 +157,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/faiface/beep/mp3"
-	"github.com/faiface/beep/speaker"
+	"github.com/gopxl/beep/mp3"
+	"github.com/gopxl/beep/speaker"
 )
 
 func main() {
@@ -225,11 +225,11 @@ And that's it!
 
 ## Volume
 
-We'll take a look at one more streamer, this time not from the `beep` package, but from the extra [`"github.com/faiface/beep/effects"`](https://godoc.org/github.com/faiface/beep/effects) package. The _effect_ we'll be dealing with is simple: changing volume.
+We'll take a look at one more streamer, this time not from the `beep` package, but from the extra [`"github.com/gopxl/beep/effects"`](https://godoc.org/github.com/gopxl/beep/effects) package. The _effect_ we'll be dealing with is simple: changing volume.
 
 > **What's the deal with volume?** It sounds like an easy thing, but the tricky part is that human volume perception is roughly logarithmic. What it means is that two cars will not be 2x louder that one car, even though the intensity of the signal will double. In fact, that would be silly. Imagine a highway being 100x louder than a single car. Two cars will be, in our perception, louder than a single car only by a constant. Doubling the number of cars once more will, again, increase the volume by the same constant. You see what's going on: _to increase the perception of volume by a constant, we need to multiply the intensity of the signal_.
 
-The [`effects.Volume`](https://godoc.org/github.com/faiface/beep/effects#Volume) streamer is a struct, just like `beep.Ctrl`, and looks like this:
+The [`effects.Volume`](https://godoc.org/github.com/gopxl/beep/effects#Volume) streamer is a struct, just like `beep.Ctrl`, and looks like this:
 
 ```go
 type Volume struct {
@@ -277,7 +277,7 @@ Now, let's increase the volume whenever the user pauses or resumes playback:
 
 Done!
 
-But well, just increasing the volume might not be enough a punishment. Let's also speed up the playback, that'll show them! So, we'll additionally wrap with [`beep.ResampleRatio`](https://godoc.org/github.com/faiface/beep#ResampleRatio):
+But well, just increasing the volume might not be enough a punishment. Let's also speed up the playback, that'll show them! So, we'll additionally wrap with [`beep.ResampleRatio`](https://godoc.org/github.com/gopxl/beep#ResampleRatio):
 
 ```go
 	ctrl := &beep.Ctrl{Streamer: beep.Loop(-1, streamer), Paused: false}
@@ -312,4 +312,4 @@ And that's it! This will guarantee that no one will use the pause/resume feature
 
 The main takeaway from this part is that while each streamer only does a specific thing (`beep.Ctrl` pauses, `beep.Volume` changes volume, etc.) you can easily combine them together and create your own, powerful _"DJ panels"_. This flexibility and modularity allows for easily extending Beep with new effects and being able to seamlessly integrate them into existing code without any restructuring. This is, in my opinion, the biggest benefit of Beep's design.
 
-Look into the documentation of both [`beep`](https://godoc.org/github.com/faiface/beep) and [`effects`](https://godoc.org/github.com/faiface/beep/effects) package to find other useful streamers.
+Look into the documentation of both [`beep`](https://godoc.org/github.com/gopxl/beep) and [`effects`](https://godoc.org/github.com/gopxl/beep/effects) package to find other useful streamers.
