@@ -42,7 +42,7 @@ func (no Noise) Stream(samples [][2]float64) (n int, ok bool) {
 The last thing remaining is the `Err` method. The noise generator can never malfunction, so `Err` always returns `nil`:
 
 ```go
-func (n Noise) Err() error {
+func (no Noise) Err() error {
 	return nil
 }
 ```
