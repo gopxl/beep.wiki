@@ -30,7 +30,7 @@ Now we need to implement the `Stream` method. It receives a slice and it should 
 The samples are expected to be values between -1 and +1 (including). We fill the slice using a simple for-loop:
 
 ```go
-func (n Noise) Stream(samples [][2]float64) (n int, ok bool) {
+func (no Noise) Stream(samples [][2]float64) (n int, ok bool) {
 	for i := range samples {
 		samples[i][0] = rand.Float64()*2 - 1
 		samples[i][1] = rand.Float64()*2 - 1
